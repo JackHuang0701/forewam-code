@@ -1,7 +1,7 @@
 # ForeWAM Training
 
 Wan2.1-T2V-1.3B + 单层 ActionDiT + image-only LaWAM 离线监督的训练代码。
-保留 `fastwam` Python 包名以兼容已有配置和权重。许可证见 LICENSE。
+许可证见 LICENSE。
 
 ## 训练配置
 
