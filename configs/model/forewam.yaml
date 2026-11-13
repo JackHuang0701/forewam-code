@@ -1,0 +1,95 @@
+_target_: fastwam.runtime.create_fastwam
+model_family: wan21_t2v_1_3b
+model_id: Wan-AI/Wan2.1-T2V-1.3B
+tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+tokenizer_max_len: 128
+load_text_encoder: false
+proprio_dim: 8
+redirect_common_files: true
+mot_checkpoint_mixed_attn: true
+action_reads_future_video_kv: true
+future_video_kv_sigma: 1.0
+action_video_layer_indices:
+- 29
+action_dit_pretrained_path: ./checkpoints/ActionDiT_interp_Wan21_action1_last.pt
+skip_dit_load_from_pretrain: false
+video_dit_config:
+  has_image_input: false
+  patch_size:
+  - 1
+  - 2
+  - 2
+  in_dim: 16
+  hidden_dim: 1536
+  ffn_dim: 8960
+  freq_dim: 256
+  text_dim: 4096
+  out_dim: 16
+  num_heads: 12
+  attn_head_dim: 128
+  num_layers: 30
+  eps: 1.0e-06
+  seperated_timestep: true
+  require_clip_embedding: false
+  require_vae_embedding: false
+  fuse_vae_embedding_in_latents: true
+  use_gradient_checkpointing: true
+  video_attention_mask_mode: first_frame_causal
+  action_conditioned: false
+  action_dim: 7
+  action_group_causal_mask_mode: group_diagonal
+action_dit_config:
+  action_dim: 7
+  hidden_dim: 1024
+  ffn_dim: 4096
+  num_heads: 12
+  attn_head_dim: 128
+  num_layers: 1
+  text_dim: 4096
+  freq_dim: 256
+  eps: 1.0e-06
+  use_gradient_checkpointing: true
+video_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+action_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+loss:
+  lambda_action: 1.0
+  lambda_dynamics_lam_distill: 1.0
+  dynamics_lam_distill_loss_type: mse
+  dynamics_lam_distill_dim: 32
+lam_distill:
+  teacher_mode: offline_cache
+  teacher_input_mode: image_only
+  offline_cache: ./data/lawam_cache
+  lam_root: null
+  lam_ckpt_path: null
+  lam_yaml_path: null
+  teacher_dtype: fp32
+semantic_lam_moe:
+  enabled: false
+  semantic_dim: 256
+  num_experts: 4
+  expert_hidden_dim: 256
+  router_input: context_d
+  router_mode: learned
+  temperature: 1.0
+  residual_scale_max: 0.25
+  residual_scale_init: 0.1
+stopgrad_video_kv_for_action: false
+dynamics_teacher:
+  type: lawam
+registers:
+  enabled: true
+  num_readability_tokens: 0
+  num_dynamics_tokens: 16
+  slot_order: CRFD
+trainable:
+  mot_registers: true
+  dynamics_lam_distill_head: true
+  dynamics_lam_semantic_moe: false
+skip_action_dit_load_from_pretrain: false

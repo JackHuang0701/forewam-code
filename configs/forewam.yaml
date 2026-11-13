@@ -1,0 +1,255 @@
+output_dir: ./runs/forewam/${now:%Y-%m-%d_%H-%M-%S}
+batch_size: 4
+num_workers: 0
+lr_scheduler_type: cosine
+learning_rate: 0.0001
+num_epochs: 20
+max_steps: null
+log_every: 10
+save_every: 2000
+keep_last_state_only: true
+eval_every: 0
+eval_num_inference_steps: 10
+gradient_accumulation_steps: 2
+mixed_precision: 'no'
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.01
+resume: null
+wandb:
+  enabled: false
+  workspace: null
+  project: forewam
+  name: forewam-wan21-action1-lawam
+  group: null
+  mode: offline
+data:
+  train:
+    _target_: fastwam.datasets.lerobot.robot_video_dataset.RobotVideoDataset
+    pretrained_norm_stats: ./checkpoints/dataset_stats.json
+    dataset_dirs:
+    - ./data/libero/libero_spatial_no_noops_lerobot
+    - ./data/libero/libero_object_no_noops_lerobot
+    - ./data/libero/libero_goal_no_noops_lerobot
+    - ./data/libero/libero_10_no_noops_lerobot
+    shape_meta:
+      images:
+      - key: image
+        raw_shape:
+        - 3
+        - 512
+        - 512
+        shape:
+        - 3
+        - 224
+        - 224
+      - key: wrist_image
+        raw_shape:
+        - 3
+        - 512
+        - 512
+        shape:
+        - 3
+        - 224
+        - 224
+      action:
+      - key: default
+        raw_shape: 7
+        shape: 7
+      state:
+      - key: default
+        raw_shape: 8
+        shape: 8
+    num_frames: 33
+    global_sample_stride: 1
+    action_video_freq_ratio: 4
+    video_size:
+    - 224
+    - 448
+    camera_key: null
+    val_set_proportion: 0.0
+    is_training_set: true
+    skip_padding_as_possible: false
+    concat_multi_camera: horizontal
+    dynamics_geometry_cache_root: null
+    dynamics_geometry_required: false
+    return_dila_teacher_video: false
+    cdlam_teacher_mode: disabled
+    return_cdlam_teacher_video: false
+    cdlam_offline_z_cache: null
+    cdlam_stage1_sha256: null
+    cdlam_preprocessing_digest: null
+    lawam_cache_mode: offline_cache
+    lawam_offline_cache: ./data/lawam_cache
+    return_lawam_teacher_video: false
+    lawam_main_camera_key: image
+    lawam_teacher_input_mode: image_only
+    lawam_cache_original_dataset_root: null
+    lawam_cache_current_dataset_root: null
+    processor:
+      _target_: fastwam.datasets.lerobot.processors.fastwam_processor.FastWAMProcessor
+      shape_meta:
+        images:
+        - key: image
+          raw_shape:
+          - 3
+          - 512
+          - 512
+          shape:
+          - 3
+          - 224
+          - 224
+        - key: wrist_image
+          raw_shape:
+          - 3
+          - 512
+          - 512
+          shape:
+          - 3
+          - 224
+          - 224
+        action:
+        - key: default
+          raw_shape: 7
+          shape: 7
+        state:
+        - key: default
+          raw_shape: 8
+          shape: 8
+      num_obs_steps: 33
+      num_output_cameras: 2
+      action_output_dim: 7
+      proprio_output_dim: 8
+      delta_action_dim_mask:
+        default:
+        - true
+        - true
+        - true
+        - true
+        - true
+        - true
+        - false
+      return_cdlam_teacher_video: false
+      cdlam_main_camera_key: image
+      action_state_transforms: null
+      use_stepwise_action_norm: false
+      norm_default_mode: min/max
+      norm_exception_mode: null
+      action_state_merger:
+        _target_: fastwam.datasets.lerobot.transforms.action_state_merger.ConcatLeftAlign
+      train_transforms:
+      - _target_: fastwam.datasets.lerobot.transforms.image.ToTensor
+      - _target_: torchvision.transforms.Resize
+        size:
+        - 224
+        - 224
+      val_transforms:
+      - _target_: fastwam.datasets.lerobot.transforms.image.ToTensor
+      - _target_: torchvision.transforms.Resize
+        size:
+        - 224
+        - 224
+    text_embedding_cache_dir: ./data/text_embeds_cache/libero
+    context_len: 128
+model:
+  _target_: fastwam.runtime.create_fastwam
+  model_family: wan21_t2v_1_3b
+  model_id: Wan-AI/Wan2.1-T2V-1.3B
+  tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+  tokenizer_max_len: 128
+  load_text_encoder: false
+  proprio_dim: 8
+  redirect_common_files: true
+  mot_checkpoint_mixed_attn: true
+  action_reads_future_video_kv: true
+  future_video_kv_sigma: 1.0
+  action_video_layer_indices:
+  - 29
+  action_dit_pretrained_path: ./checkpoints/ActionDiT_interp_Wan21_action1_last.pt
+  skip_dit_load_from_pretrain: false
+  video_dit_config:
+    has_image_input: false
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 16
+    hidden_dim: 1536
+    ffn_dim: 8960
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 16
+    num_heads: 12
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_clip_embedding: false
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: true
+    video_attention_mask_mode: first_frame_causal
+    action_conditioned: false
+    action_dim: 7
+    action_group_causal_mask_mode: group_diagonal
+  action_dit_config:
+    action_dim: 7
+    hidden_dim: 1024
+    ffn_dim: 4096
+    num_heads: 12
+    attn_head_dim: 128
+    num_layers: 1
+    text_dim: 4096
+    freq_dim: 256
+    eps: 1.0e-06
+    use_gradient_checkpointing: true
+  video_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  action_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  loss:
+    lambda_action: 1.0
+    lambda_dynamics_lam_distill: 1.0
+    dynamics_lam_distill_loss_type: mse
+    dynamics_lam_distill_dim: 32
+  lam_distill:
+    teacher_mode: offline_cache
+    teacher_input_mode: image_only
+    offline_cache: ./data/lawam_cache
+    lam_root: null
+    lam_ckpt_path: null
+    lam_yaml_path: null
+    teacher_dtype: fp32
+  semantic_lam_moe:
+    enabled: false
+    semantic_dim: 256
+    num_experts: 4
+    expert_hidden_dim: 256
+    router_input: context_d
+    router_mode: learned
+    temperature: 1.0
+    residual_scale_max: 0.25
+    residual_scale_init: 0.1
+  stopgrad_video_kv_for_action: false
+  dynamics_teacher:
+    type: lawam
+  registers:
+    enabled: true
+    num_readability_tokens: 0
+    num_dynamics_tokens: 16
+    slot_order: CRFD
+  trainable:
+    mot_registers: true
+    dynamics_lam_distill_head: true
+    dynamics_lam_semantic_moe: false
+  skip_action_dit_load_from_pretrain: false
+hydra:
+  job:
+    chdir: false
+  run:
+    dir: .
+  output_subdir: null
