@@ -114,6 +114,3 @@ MASTER_ADDR=10.0.0.1 NODE_RANK=1 RUN_DIR=./runs/forewam_reproduce \
 pip install hydra-core==1.3.2 tomli
 python scripts/check_release.py
 ```
-
-已通过 Python 语法和配置解析检查。此整理版本尚未执行 GPU 单步训练或完整训练；
-上述检查不代表训练结果已复现。
